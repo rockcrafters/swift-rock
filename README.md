@@ -32,18 +32,6 @@ uvx --from python-swiftclient swift \
   --auth http://localhost:8080/auth/v1.0 --user demo:demo --key demo list
 ```
 
-## s3 api
-
-the access key is `<account>:<user>`, the secret key is that user's key:
-
-```shell
-export AWS_ACCESS_KEY_ID=demo:demo
-export AWS_SECRET_ACCESS_KEY=demo
-export AWS_DEFAULT_REGION=us-east-1
-export AWS_ENDPOINT_URL=http://localhost:8080
-aws s3 mb s3://bucket
-```
-
 ## users
 
 account | user | key | rights
@@ -79,12 +67,16 @@ docker run -d -p 8080:8080 -v swift-data:/srv/node ghcr.io/rockcrafters/swift-ro
 
 the services run as `_daemon_` (uid 584792), so a bind-mounted directory has to be writable by it.
 
-## logs
+## s3 api
 
-swift logs go to pebble, not to `docker logs`:
+the access key is `<account>:<user>`, the secret key is that user's key:
 
 ```shell
-docker exec swift-rock pebble logs swift-proxy
+export AWS_ACCESS_KEY_ID=demo:demo
+export AWS_SECRET_ACCESS_KEY=demo
+export AWS_DEFAULT_REGION=us-east-1
+export AWS_ENDPOINT_URL=http://localhost:8080
+aws s3 mb s3://bucket
 ```
 
 ## building
