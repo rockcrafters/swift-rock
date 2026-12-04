@@ -8,7 +8,7 @@
 [OpenStack Swift](https://docs.openstack.org/swift/latest/) [rock](https://documentation.ubuntu.com/rockcraft/). swift is an object storage. this container has the swift proxy, account, container and object servers plus memcached all in one container. run, bind one host port and get an object store. the `swift` client is included in the image so the image can be used both as the server and the client. meant for development and ci, not for production.
 
 ```shell
-docker run -d --rm --name swift-rock -p 8080:8080 ghcr.io/rockcrafters/swift-rock/swift:2.37
+docker run -d --rm --name swift-rock -p 8080:8080 ghcr.io/rockcrafters/swift-rock/swift:2.37-26.04
 until curl -fsS http://localhost:8080/healthcheck; do sleep 1; done  # wait
 docker exec swift-rock swift \
   --auth http://127.0.0.1:8080/auth/v1.0 --user demo:demo --key demo stat
@@ -19,9 +19,9 @@ docker rm -f swift-rock
 
 ```shell
 docker network create swiftnet
-docker run -d --name swift-rock --network swiftnet -p 8080:8080 ghcr.io/rockcrafters/swift-rock/swift:2.37
+docker run -d --name swift-rock --network swiftnet -p 8080:8080 ghcr.io/rockcrafters/swift-rock/swift:2.37-26.04
 
-docker run --rm --network swiftnet --entrypoint swift ghcr.io/rockcrafters/swift-rock/swift:2.37 \
+docker run --rm --network swiftnet --entrypoint swift ghcr.io/rockcrafters/swift-rock/swift:2.37-26.04 \
   --auth http://swift-rock:8080/auth/v1.0 --user demo:demo --key demo list
 ```
 
@@ -39,7 +39,7 @@ account | user | key | rights
 admin | admin | admin | all
 demo | demo | demo | demo account
 
-mount your own users file over `50-tempauth-users.conf` to set your own users.
+mount your own users file over `50-users.conf` to set your own users.
 
 ```conf
 [filter:tempauth]
@@ -49,8 +49,8 @@ user_acme_bob = builder
 
 ```shell
 docker run -d -p 8080:8080 \
-  -v "$PWD/users.conf:/etc/swift/proxy-server.conf.d/50-tempauth-users.conf:ro" \
-  ghcr.io/rockcrafters/swift-rock/swift:2.37
+  -v "$PWD/users.conf:/etc/swift/proxy-server.conf.d/50-users.conf:ro" \
+  ghcr.io/rockcrafters/swift-rock/swift:2.37-26.04
 ```
 
 every `*.conf` in `/etc/swift/proxy-server.conf.d` is read in name order and
@@ -62,7 +62,7 @@ file there.
 mount a volume to `/srv/node` to persist data:
 
 ```shell
-docker run -d -p 8080:8080 -v swift-data:/srv/node ghcr.io/rockcrafters/swift-rock/swift:2.37
+docker run -d -p 8080:8080 -v swift-data:/srv/node ghcr.io/rockcrafters/swift-rock/swift:2.37-26.04
 ```
 
 the services run as `_daemon_` (uid 584792), so a bind-mounted directory has to be writable by it.
@@ -82,7 +82,7 @@ aws s3 mb s3://bucket
 ## building
 
 ```shell
-cd swift/2.37
+cd swift/2.37-26.04
 make build   # needs linux and rockcraft
 make test    # needs docker, skopeo and spread
 ```
