@@ -5,7 +5,7 @@
 [![rocks](https://img.shields.io/badge/%F0%9F%AA%A8-rocks-E95420)](https://documentation.ubuntu.com/rockcraft/)
 [![ghcr](https://img.shields.io/badge/ghcr-swift-blue?logo=docker)](https://github.com/rockcrafters/swift-rock/pkgs/container/swift-rock%2Fswift)
 
-[OpenStack Swift](https://docs.openstack.org/swift/latest/) [rock](https://documentation.ubuntu.com/rockcraft/). Swift is an object storage. This container has the swift proxy, account, container and object servers plus memcached all in one container. Run, bind one host port and get an object store. The `swift` client is included in the image so the image can be used both as the server and the client.
+[OpenStack Swift](https://docs.openstack.org/swift/latest/) [rock](https://documentation.ubuntu.com/rockcraft/). swift is an object storage. this container has the swift proxy, account, container and object servers plus memcached all in one container. run, bind one host port and get an object store. the `swift` client is included in the image so the image can be used both as the server and the client. meant for development and ci, not for production.
 
 ```shell
 docker run -d --rm --name swift-rock -p 8080:8080 ghcr.io/rockcrafters/swift-rock/swift:2.37
@@ -78,6 +78,14 @@ docker run -d -p 8080:8080 -v swift-data:/srv/node ghcr.io/rockcrafters/swift-ro
 ```
 
 the services run as `_daemon_` (uid 584792), so a bind-mounted directory has to be writable by it.
+
+## logs
+
+swift logs go to pebble, not to `docker logs`:
+
+```shell
+docker exec swift-rock pebble logs swift-proxy
+```
 
 ## building
 
