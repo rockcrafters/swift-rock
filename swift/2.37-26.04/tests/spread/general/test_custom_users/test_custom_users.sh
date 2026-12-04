@@ -15,7 +15,7 @@ trap 'remove_rock "$name"' EXIT
 # a user would bind-mount the file. the tests' docker daemon is the host's and
 # cannot see this file system, so the file is copied into a created container.
 docker create --name "$name" "$IMAGE_NAME:latest" > /dev/null
-docker cp users.conf "$name:/etc/swift/proxy-server.conf.d/50-tempauth-users.conf"
+docker cp users.conf "$name:/etc/swift/proxy-server.conf.d/50-users.conf"
 docker start "$name" > /dev/null
 ip=$(rock_ip "$name")
 
