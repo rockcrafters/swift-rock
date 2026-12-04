@@ -4,12 +4,19 @@ essential:
   swift-proxy_copyright:
 
 slices:
+  # Every command in the package.
   bins:
     essential:
-      python3-swift_libs:
+      swift-proxy_server:
+    contents:
+      /usr/bin/swift-reload:
+
+  # Only the proxy server.
+  server:
+    essential:
+      python3-swift_core:
     contents:
       /usr/bin/swift-proxy-server:
-      /usr/bin/swift-reload:
 
   copyright:
     contents:

@@ -4,7 +4,16 @@ essential:
   python3-swift_copyright:
 
 slices:
+  # Everything, as the deb ships it.
   libs:
+    essential:
+      python3-swift_core:
+      python3-swift_ring-builder:
+    contents:
+      /usr/lib/python3/dist-packages/swift/**:
+
+  # Everything but the modules of the ring builder commands.
+  core:
     essential:
       # These follow the requirements upstream Swift declares. The deb also
       # depends on python3-keystonemiddleware, which upstream lists as an
@@ -23,7 +32,49 @@ slices:
       python3_standard:
     contents:
       /usr/lib/python3/dist-packages/swift-*.egg-info/**:
-      /usr/lib/python3/dist-packages/swift/**:
+      /usr/lib/python3/dist-packages/swift/__init__.py:
+      /usr/lib/python3/dist-packages/swift/account/**:
+      /usr/lib/python3/dist-packages/swift/cli/__init__.py:
+      /usr/lib/python3/dist-packages/swift/cli/account_audit.py:
+      /usr/lib/python3/dist-packages/swift/cli/config.py:
+      /usr/lib/python3/dist-packages/swift/cli/container_deleter.py:
+      /usr/lib/python3/dist-packages/swift/cli/dispersion_populate.py:
+      /usr/lib/python3/dist-packages/swift/cli/dispersion_report.py:
+      /usr/lib/python3/dist-packages/swift/cli/drive_audit.py:
+      /usr/lib/python3/dist-packages/swift/cli/form_signature.py:
+      /usr/lib/python3/dist-packages/swift/cli/get_nodes.py:
+      /usr/lib/python3/dist-packages/swift/cli/info.py:
+      /usr/lib/python3/dist-packages/swift/cli/manage_shard_ranges.py:
+      /usr/lib/python3/dist-packages/swift/cli/oldies.py:
+      /usr/lib/python3/dist-packages/swift/cli/orphans.py:
+      /usr/lib/python3/dist-packages/swift/cli/recon.py:
+      /usr/lib/python3/dist-packages/swift/cli/recon_cron.py:
+      /usr/lib/python3/dist-packages/swift/cli/reconciler_enqueue.py:
+      /usr/lib/python3/dist-packages/swift/cli/relinker.py:
+      /usr/lib/python3/dist-packages/swift/cli/reload.py:
+      /usr/lib/python3/dist-packages/swift/cli/shard-info.py:
+      /usr/lib/python3/dist-packages/swift/common/*.py:
+      /usr/lib/python3/dist-packages/swift/common/middleware/**:
+      /usr/lib/python3/dist-packages/swift/common/ring/__init__.py:
+      /usr/lib/python3/dist-packages/swift/common/ring/builder.py:
+      /usr/lib/python3/dist-packages/swift/common/ring/io.py:
+      /usr/lib/python3/dist-packages/swift/common/ring/ring.py:
+      /usr/lib/python3/dist-packages/swift/common/ring/utils.py:
+      /usr/lib/python3/dist-packages/swift/common/utils/**:
+      /usr/lib/python3/dist-packages/swift/container/**:
+      /usr/lib/python3/dist-packages/swift/obj/**:
+      /usr/lib/python3/dist-packages/swift/proxy/**:
+
+  # The modules behind swift-ring-builder, swift-ring-composer and
+  # swift-ring-builder-analyzer. Nothing else imports them.
+  ring-builder:
+    essential:
+      python3-swift_core:
+    contents:
+      /usr/lib/python3/dist-packages/swift/cli/ring_builder_analyzer.py:
+      /usr/lib/python3/dist-packages/swift/cli/ringbuilder.py:
+      /usr/lib/python3/dist-packages/swift/cli/ringcomposer.py:
+      /usr/lib/python3/dist-packages/swift/common/ring/composite_builder.py:
 
   copyright:
     contents:

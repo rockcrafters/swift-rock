@@ -4,21 +4,28 @@ essential:
   swift-container_copyright:
 
 slices:
+  # Every command in the package.
   bins:
     essential:
-      python3-swift_libs:
+      swift-container_server:
     contents:
       /usr/bin/swift-container-auditor:
       /usr/bin/swift-container-deleter:
       /usr/bin/swift-container-info:
       /usr/bin/swift-container-reconciler:
       /usr/bin/swift-container-replicator:
-      /usr/bin/swift-container-server:
       /usr/bin/swift-container-sharder:
       /usr/bin/swift-container-sync:
       /usr/bin/swift-container-updater:
       /usr/bin/swift-manage-shard-ranges:
       /usr/bin/swift-reconciler-enqueue:
+
+  # Only the container server.
+  server:
+    essential:
+      python3-swift_core:
+    contents:
+      /usr/bin/swift-container-server:
 
   copyright:
     contents:

@@ -4,15 +4,22 @@ essential:
   swift-account_copyright:
 
 slices:
+  # Every command in the package.
   bins:
     essential:
-      python3-swift_libs:
+      swift-account_server:
     contents:
       /usr/bin/swift-account-audit:
       /usr/bin/swift-account-auditor:
       /usr/bin/swift-account-info:
       /usr/bin/swift-account-reaper:
       /usr/bin/swift-account-replicator:
+
+  # Only the account server.
+  server:
+    essential:
+      python3-swift_core:
+    contents:
       /usr/bin/swift-account-server:
 
   copyright:

@@ -111,10 +111,10 @@ parts:
         libisal2_libs \
         memcached_bins \
         python3-swiftclient_bins \
-        swift-account_bins \
-        swift-container_bins \
-        swift-object_bins \
-        swift-proxy_bins
+        swift-account_server \
+        swift-container_server \
+        swift-object_server \
+        swift-proxy_server
 
       # swift finds libisal, which it needs for the crc32c and crc64nvme
       # checksums of the s3 api, through the dynamic linker cache.
