@@ -1,16 +1,16 @@
-name: saio
+name: swift
 version: "2.37"
 
-summary: OpenStack Swift All In One, an object store in a single container
+title: swift-rock
+summary: OpenStack Swift object storage in one container, with the swift and s3 apis
 description: |
-  Swift is a highly available, distributed, eventually consistent object
-  store. This rock runs the proxy, account, container and object servers
-  together with memcached in one container, and serves both the Swift API
-  and the S3 API on port 8080.
+  bare-base rock that runs the swift proxy, account, container and object
+  servers plus memcached in a single container, built from the swift debs in
+  the Ubuntu archive. bind a host port (default 8080) and point a swift or an
+  s3 client at it.
 
-  It is meant as an endpoint for application development and CI. It keeps a
-  single replica of all data, authenticates against a static list of users
-  and is not suitable for production use.
+  it is a convenient endpoint for development and ci: one replica, a static
+  list of users that can be replaced with a mount, and not for production.
 
 base: bare
 build-base: ubuntu@26.04
@@ -23,31 +23,31 @@ platforms:
 services:
   memcached:
     override: replace
-    summary: Token and metadata cache for the proxy server
+    summary: token and metadata cache for the proxy server
     command: memcached -u _daemon_ -l 127.0.0.1
     startup: enabled
 
   swift-account:
     override: replace
-    summary: Swift account server
+    summary: swift account server
     command: swift-account-server /etc/swift/account-server.conf --verbose
     startup: enabled
 
   swift-container:
     override: replace
-    summary: Swift container server
+    summary: swift container server
     command: swift-container-server /etc/swift/container-server.conf --verbose
     startup: enabled
 
   swift-object:
     override: replace
-    summary: Swift object server
+    summary: swift object server
     command: swift-object-server /etc/swift/object-server.conf --verbose
     startup: enabled
 
   swift-proxy:
     override: replace
-    summary: Swift proxy server, the Swift and S3 API endpoint
+    summary: swift proxy server, the swift and s3 api endpoint
     command: swift-proxy-server /etc/swift/proxy-server.conf.d --verbose
     startup: enabled
     after:
@@ -82,8 +82,8 @@ checks:
       url: http://127.0.0.1:6200/healthcheck
 
 parts:
-  # Not every package Swift needs has slice definitions in chisel-releases
-  # yet. The missing ones live in slices/ and are laid over a checkout of the
+  # not every package swift needs has slice definitions in chisel-releases
+  # yet. the missing ones live in slices/ and are laid over a checkout of the
   # release, so the whole root file system comes from a single cut.
   chisel:
     plugin: nil
@@ -116,13 +116,13 @@ parts:
         swift-object_bins \
         swift-proxy_bins
 
-      # Swift finds libisal, which it needs for the crc32c and crc64nvme
-      # checksums of the S3 API, through the dynamic linker cache.
+      # swift finds libisal, which it needs for the crc32c and crc64nvme
+      # checksums of the s3 api, through the dynamic linker cache.
       ldconfig -X -r "${CRAFT_PART_INSTALL}"
       rm -rf "${CRAFT_PART_INSTALL}/var/cache/ldconfig"
 
-  # The rings map every account, container and object to one of six
-  # directories under /srv/node. They only depend on the layout below, so
+  # the rings map every account, container and object to one of six
+  # directories under /srv/node. they only depend on the layout below, so
   # they are built once here rather than on every start.
   rings:
     plugin: nil
@@ -140,7 +140,7 @@ parts:
           swift-ring-builder "${builder}" add \
             "r1z1-127.0.0.1:${port}/swift-d${device}" 1
         done
-        swift-ring-builder "${builder}" rebalance --seed saio
+        swift-ring-builder "${builder}" rebalance --seed swift
       done
 
       rm -rf ./*.builder backups

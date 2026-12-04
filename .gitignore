@@ -1,14 +1,8 @@
-# rock
+# rock build artefacts
+build/
 *.rock
+*.oci
 
-# OS Files
-.DS_store
-
-# Spread
-.craft-spread*/
-.spread-reuse*
-
-# IDE
-.vs_code/
-.vscode/
-.idea/
+# spread scratch
+spread.env
+tests/spread/tmp/
