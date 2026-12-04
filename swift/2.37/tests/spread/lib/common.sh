@@ -3,7 +3,7 @@ set -eux
 
 # v1 auth arguments for the swift client that ships in the rock. the client runs
 # inside the container, so the proxy is on loopback.
-SWIFT_AUTH=(-A http://127.0.0.1:8080/auth/v1.0 -U test:tester -K testing)
+SWIFT_AUTH=(-A http://127.0.0.1:8080/auth/v1.0 -U demo:demo -K demo)
 
 # launch_rock <suffix> [docker run args...] -- prints the container's bridge ip.
 # the tests share the host's docker daemon, so the rock is a sibling container

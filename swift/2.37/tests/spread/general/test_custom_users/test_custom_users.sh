@@ -21,8 +21,8 @@ ip=$(rock_ip "$name")
 
 wait_http "http://$ip:8080/healthcheck"
 
-[ "$(auth_status demo:alice wonderland)" = 200 ]
-[ "$(auth_status demo:bob builder)" = 200 ]
+[ "$(auth_status acme:alice wonderland)" = 200 ]
+[ "$(auth_status acme:bob builder)" = 200 ]
 
 # the users the rock ships with are gone.
-[ "$(auth_status test:tester testing)" = 401 ]
+[ "$(auth_status demo:demo demo)" = 401 ]

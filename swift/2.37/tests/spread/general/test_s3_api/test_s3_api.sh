@@ -11,8 +11,8 @@ trap 'remove_rock "$name"' EXIT
 wait_http "http://$ip:8080/healthcheck"
 
 # s3 credentials are tempauth's: <account>:<user> and that user's key.
-export AWS_ACCESS_KEY_ID=test:tester
-export AWS_SECRET_ACCESS_KEY=testing
+export AWS_ACCESS_KEY_ID=demo:demo
+export AWS_SECRET_ACCESS_KEY=demo
 export AWS_DEFAULT_REGION=us-east-1
 export AWS_ENDPOINT_URL="http://$ip:8080"
 
