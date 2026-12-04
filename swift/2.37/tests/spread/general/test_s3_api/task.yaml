@@ -1,0 +1,2 @@
+summary: Store and read back objects through the s3 api, with every crc checksum
+execute: bash -ex test_s3_api.sh

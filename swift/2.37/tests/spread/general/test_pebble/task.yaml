@@ -1,0 +1,2 @@
+summary: Services, health checks, logs and the user everything runs as
+execute: bash -ex test_pebble.sh

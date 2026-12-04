@@ -1,0 +1,2 @@
+summary: Replacing the tempauth users file swaps the accounts that can log in
+execute: bash -ex test_custom_users.sh

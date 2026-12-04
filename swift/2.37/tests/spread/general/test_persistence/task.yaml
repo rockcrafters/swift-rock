@@ -1,0 +1,2 @@
+summary: Data in a volume on /srv/node survives replacing the container
+execute: bash -ex test_persistence.sh
