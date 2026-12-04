@@ -55,7 +55,8 @@ docker run -d -p 8080:8080 \
 
 every `*.conf` in `/etc/swift/proxy-server.conf.d` is read in name order and
 later files win, so any other proxy setting can be changed by mounting one more
-file there.
+file there. users in such an extra file, say `60-local.conf`, are
+added to the demo users, not swapped for them.
 
 ## data
 
