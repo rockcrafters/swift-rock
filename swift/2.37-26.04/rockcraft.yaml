@@ -92,6 +92,8 @@ parts:
     source-type: git
     source-branch: ubuntu-26.04
     source-depth: 1
+    build-packages:
+      - patch
     override-build: |
       for definition in "${CRAFT_PROJECT_DIR}"/slices/*.yaml; do
         name="$(basename "${definition}")"
@@ -121,6 +123,13 @@ parts:
       # checksums of the s3 api, through the dynamic linker cache.
       ldconfig -X -r "${CRAFT_PART_INSTALL}"
       rm -rf "${CRAFT_PART_INSTALL}/var/cache/ldconfig"
+
+      # fixes the swift deb does not carry yet. one that stops applying fails
+      # the build, as a prompt to drop it.
+      for fix in "${CRAFT_PROJECT_DIR}"/patches/*.patch; do
+        patch --forward --no-backup-if-mismatch --strip 1 \
+          --directory "${CRAFT_PART_INSTALL}" < "${fix}"
+      done
 
   # the rings map every account, container and object to one of six
   # directories under /srv/node. they only depend on the layout below, so

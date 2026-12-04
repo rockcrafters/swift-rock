@@ -1,0 +1,21 @@
+Description: checksum: Don't crash when AF_ALG is denied
+ The kernel crc32c probe runs at import time and re-raises any errno other
+ than ENOENT or EAFNOSUPPORT. Where AF_ALG sockets are denied, as under Docker
+ Desktop, it fails with EPERM, importing swift.common.utils.checksum raises
+ and the proxy server cannot start with s3api in its pipeline.
+Origin: upstream, https://opendev.org/openstack/swift/commit/1436897cce0218e8d9499808ee51abeadb856989
+Bug: https://bugs.launchpad.net/swift/+bug/2163006
+Applied-Upstream: 2.37.3
+
+--- a/usr/lib/python3/dist-packages/swift/common/utils/checksum.py
++++ b/usr/lib/python3/dist-packages/swift/common/utils/checksum.py
+@@ -106,7 +106,8 @@
+     if e.errno == errno.ENOENT:
+         # could create socket, but crc32c is unknown
+         _sock.close()
+-    elif e.errno != errno.EAFNOSUPPORT:
++    elif e.errno not in (errno.EAFNOSUPPORT, errno.EPERM, errno.EACCES):
++        # EPERM/EACCES: sandboxes such as Docker >= 29 deny AF_ALG
+         raise
+     crc32c_kern = None
+ else:

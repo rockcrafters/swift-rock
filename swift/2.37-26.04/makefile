@@ -22,7 +22,7 @@ PLATFORMS ?= $(NATIVE_ARCH)
 SPREAD_FILTER ?= craft-adhoc:ubuntu-26.04-$(NATIVE_ARCH)
 
 ROCK := swift_2.37-26.04_$(NATIVE_ARCH).rock
-SRCS := rockcraft.yaml $(shell find slices rootfs -type f)
+SRCS := rockcraft.yaml $(shell find slices rootfs patches -type f)
 
 .PHONY: build
 build: $(ROCK)  ## Pack the rock for the native arch
