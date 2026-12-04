@@ -58,9 +58,14 @@ services:
       - swift-object
 
 checks:
+  # a check counts as up until it has failed, and the first probe only comes
+  # one period after start. a short period and a threshold of one keep the
+  # time this reports ready before the proxy listens down to a second.
   proxy:
     override: replace
     level: ready
+    period: 1s
+    threshold: 1
     http:
       url: http://127.0.0.1:8080/healthcheck
 
