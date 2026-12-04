@@ -1,0 +1,18 @@
+package: python3-pastedeploy
+
+essential:
+  python3-pastedeploy_copyright:
+
+slices:
+  libs:
+    essential:
+      # The deb also depends on python3-paste and python3-pkg-resources.
+      # Loading an application or a filter pipeline imports neither.
+      python3_standard:
+    contents:
+      /usr/lib/python3/dist-packages/paste/deploy/**:
+      /usr/lib/python3/dist-packages/pastedeploy-*.dist-info/**:
+
+  copyright:
+    contents:
+      /usr/share/doc/python3-pastedeploy/copyright:

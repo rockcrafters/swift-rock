@@ -1,0 +1,20 @@
+package: swift-account
+
+essential:
+  swift-account_copyright:
+
+slices:
+  bins:
+    essential:
+      python3-swift_libs:
+    contents:
+      /usr/bin/swift-account-audit:
+      /usr/bin/swift-account-auditor:
+      /usr/bin/swift-account-info:
+      /usr/bin/swift-account-reaper:
+      /usr/bin/swift-account-replicator:
+      /usr/bin/swift-account-server:
+
+  copyright:
+    contents:
+      /usr/share/doc/swift-account/copyright:

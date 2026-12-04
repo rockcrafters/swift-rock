@@ -1,0 +1,22 @@
+package: python3-cryptography
+
+essential:
+  python3-cryptography_copyright:
+
+slices:
+  libs:
+    essential:
+      libc6_libs:
+      libgcc-s1_libs:
+      libssl3t64_libs:
+      # The deb also depends on python3-bcrypt. It is only imported, inside a
+      # try block, to read password-protected OpenSSH private keys.
+      python3-cffi-backend_libs:
+      python3_standard:
+    contents:
+      /usr/lib/python3/dist-packages/cryptography-*.dist-info/**:
+      /usr/lib/python3/dist-packages/cryptography/**:
+
+  copyright:
+    contents:
+      /usr/share/doc/python3-cryptography/copyright:

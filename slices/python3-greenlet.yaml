@@ -1,0 +1,22 @@
+package: python3-greenlet
+
+essential:
+  python3-greenlet_copyright:
+
+slices:
+  libs:
+    essential:
+      libc6_libs:
+      libgcc-s1_libs:
+      libstdc++6_libs:
+      python3_standard:
+    contents:
+      # The deb also ships the C++ sources, headers and the test suite next
+      # to the module. None of them are loaded at run time.
+      /usr/lib/python3/dist-packages/greenlet-*.egg-info/**:
+      /usr/lib/python3/dist-packages/greenlet/__init__.py:
+      /usr/lib/python3/dist-packages/greenlet/_greenlet.cpython-314-*-linux-*.so:
+
+  copyright:
+    contents:
+      /usr/share/doc/python3-greenlet/copyright:

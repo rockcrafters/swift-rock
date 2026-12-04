@@ -1,0 +1,17 @@
+package: python3-dnspython
+
+essential:
+  python3-dnspython_copyright:
+
+slices:
+  libs:
+    essential:
+      netbase_config:
+      python3_standard:
+    contents:
+      /usr/lib/python3/dist-packages/dns/**:
+      /usr/lib/python3/dist-packages/dnspython-*.dist-info/**:
+
+  copyright:
+    contents:
+      /usr/share/doc/python3-dnspython/copyright:

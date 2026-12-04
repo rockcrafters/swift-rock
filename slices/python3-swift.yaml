@@ -1,0 +1,30 @@
+package: python3-swift
+
+essential:
+  python3-swift_copyright:
+
+slices:
+  libs:
+    essential:
+      # These follow the requirements upstream Swift declares. The deb also
+      # depends on python3-keystonemiddleware, which upstream lists as an
+      # optional extra, on python3-netifaces and python3-six, which Swift no
+      # longer imports, and on libjerasure2, an optional liberasurecode
+      # backend.
+      python3-cryptography_libs:
+      python3-dnspython_libs:
+      python3-eventlet_libs:
+      python3-greenlet_libs:
+      python3-lxml_libs:
+      python3-pastedeploy_libs:
+      python3-pyeclib_libs:
+      python3-requests_libs:
+      python3-xattr_libs:
+      python3_standard:
+    contents:
+      /usr/lib/python3/dist-packages/swift-*.egg-info/**:
+      /usr/lib/python3/dist-packages/swift/**:
+
+  copyright:
+    contents:
+      /usr/share/doc/python3-swift/copyright:

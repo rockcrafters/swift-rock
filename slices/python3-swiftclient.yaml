@@ -1,0 +1,26 @@
+package: python3-swiftclient
+
+essential:
+  python3-swiftclient_copyright:
+
+slices:
+  bins:
+    essential:
+      python3-swiftclient_libs:
+    contents:
+      /usr/bin/swift:
+
+  libs:
+    essential:
+      # Keystone authentication needs python3-keystoneclient, which the deb
+      # only recommends. Without it the client supports v1 auth and
+      # pre-authenticated URLs.
+      python3-requests_libs:
+      python3_standard:
+    contents:
+      /usr/lib/python3/dist-packages/python_swiftclient-*.egg-info/**:
+      /usr/lib/python3/dist-packages/swiftclient/**:
+
+  copyright:
+    contents:
+      /usr/share/doc/python3-swiftclient/copyright:

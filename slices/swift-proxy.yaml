@@ -1,0 +1,16 @@
+package: swift-proxy
+
+essential:
+  swift-proxy_copyright:
+
+slices:
+  bins:
+    essential:
+      python3-swift_libs:
+    contents:
+      /usr/bin/swift-proxy-server:
+      /usr/bin/swift-reload:
+
+  copyright:
+    contents:
+      /usr/share/doc/swift-proxy/copyright:

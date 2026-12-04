@@ -1,0 +1,19 @@
+package: python3-xattr
+
+essential:
+  python3-xattr_copyright:
+
+slices:
+  libs:
+    essential:
+      libc6_libs:
+      python3-cffi-backend_libs:
+      python3_standard:
+    contents:
+      /usr/lib/python3/dist-packages/xattr-*.egg-info/**:
+      /usr/lib/python3/dist-packages/xattr/*.py:
+      /usr/lib/python3/dist-packages/xattr/_lib.abi3-*-linux-*.so:
+
+  copyright:
+    contents:
+      /usr/share/doc/python3-xattr/copyright:

@@ -1,0 +1,21 @@
+package: swift-object
+
+essential:
+  swift-object_copyright:
+
+slices:
+  bins:
+    essential:
+      python3-swift_libs:
+    contents:
+      /usr/bin/swift-object-auditor:
+      /usr/bin/swift-object-info:
+      /usr/bin/swift-object-reconstructor:
+      /usr/bin/swift-object-relinker:
+      /usr/bin/swift-object-replicator:
+      /usr/bin/swift-object-server:
+      /usr/bin/swift-object-updater:
+
+  copyright:
+    contents:
+      /usr/share/doc/swift-object/copyright:

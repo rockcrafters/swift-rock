@@ -1,0 +1,19 @@
+package: python3-pyeclib
+
+essential:
+  python3-pyeclib_copyright:
+
+slices:
+  libs:
+    essential:
+      libc6_libs:
+      liberasurecode1_libs:
+      python3_standard:
+    contents:
+      /usr/lib/python3/dist-packages/pyeclib-*.egg-info/**:
+      /usr/lib/python3/dist-packages/pyeclib/**:
+      /usr/lib/python3/dist-packages/pyeclib_c.abi3-*-linux-*.so:
+
+  copyright:
+    contents:
+      /usr/share/doc/python3-pyeclib/copyright:

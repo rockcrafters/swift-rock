@@ -1,0 +1,19 @@
+package: python3-certifi
+
+essential:
+  python3-certifi_copyright:
+
+slices:
+  libs:
+    essential:
+      # The deb patches certifi to return the system bundle at
+      # /etc/ssl/certs/ca-certificates.crt instead of shipping its own.
+      ca-certificates_data:
+      python3_standard:
+    contents:
+      /usr/lib/python3/dist-packages/certifi-*.dist-info/**:
+      /usr/lib/python3/dist-packages/certifi/**:
+
+  copyright:
+    contents:
+      /usr/share/doc/python3-certifi/copyright:

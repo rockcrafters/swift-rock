@@ -1,0 +1,21 @@
+package: liberasurecode1
+
+essential:
+  liberasurecode1_copyright:
+
+slices:
+  libs:
+    essential:
+      libc6_libs:
+      zlib1g_libs:
+    contents:
+      # The built-in backends are separate libraries that liberasurecode
+      # loads by name at run time.
+      /usr/lib/*-linux-*/libXorcode.so.1*:
+      /usr/lib/*-linux-*/liberasurecode.so.1*:
+      /usr/lib/*-linux-*/liberasurecode_rs_vand.so.1*:
+      /usr/lib/*-linux-*/libnullcode.so.1*:
+
+  copyright:
+    contents:
+      /usr/share/doc/liberasurecode1/copyright:

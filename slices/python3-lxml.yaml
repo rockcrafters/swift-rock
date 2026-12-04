@@ -1,0 +1,24 @@
+package: python3-lxml
+
+essential:
+  python3-lxml_copyright:
+
+slices:
+  libs:
+    essential:
+      libc6_libs:
+      libxml2-16_libs:
+      libxslt1.1_libs:
+      python3_standard:
+    contents:
+      # The Cython sources and headers the deb ships under lxml/ and
+      # lxml/includes/ are only needed to build against lxml.
+      /usr/lib/python3/dist-packages/lxml-*.egg-info/**:
+      /usr/lib/python3/dist-packages/lxml/*.cpython-314-*-linux-*.so:
+      /usr/lib/python3/dist-packages/lxml/*.py:
+      /usr/lib/python3/dist-packages/lxml/html/**:
+      /usr/lib/python3/dist-packages/lxml/isoschematron/**:
+
+  copyright:
+    contents:
+      /usr/share/doc/python3-lxml/copyright:

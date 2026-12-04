@@ -1,0 +1,168 @@
+name: saio
+version: "2.37"
+
+summary: OpenStack Swift All In One, an object store in a single container
+description: |
+  Swift is a highly available, distributed, eventually consistent object
+  store. This rock runs the proxy, account, container and object servers
+  together with memcached in one container, and serves both the Swift API
+  and the S3 API on port 8080.
+
+  It is meant as an endpoint for application development and CI. It keeps a
+  single replica of all data, authenticates against a static list of users
+  and is not suitable for production use.
+
+base: bare
+build-base: ubuntu@26.04
+run-user: _daemon_
+
+platforms:
+  amd64:
+  arm64:
+
+services:
+  memcached:
+    override: replace
+    summary: Token and metadata cache for the proxy server
+    command: memcached -u _daemon_ -l 127.0.0.1
+    startup: enabled
+
+  swift-account:
+    override: replace
+    summary: Swift account server
+    command: swift-account-server /etc/swift/account-server.conf --verbose
+    startup: enabled
+
+  swift-container:
+    override: replace
+    summary: Swift container server
+    command: swift-container-server /etc/swift/container-server.conf --verbose
+    startup: enabled
+
+  swift-object:
+    override: replace
+    summary: Swift object server
+    command: swift-object-server /etc/swift/object-server.conf --verbose
+    startup: enabled
+
+  swift-proxy:
+    override: replace
+    summary: Swift proxy server, the Swift and S3 API endpoint
+    command: swift-proxy-server /etc/swift/proxy-server.conf.d --verbose
+    startup: enabled
+    after:
+      - memcached
+      - swift-account
+      - swift-container
+      - swift-object
+
+checks:
+  proxy:
+    override: replace
+    level: ready
+    http:
+      url: http://127.0.0.1:8080/healthcheck
+
+  account:
+    override: replace
+    level: alive
+    http:
+      url: http://127.0.0.1:6202/healthcheck
+
+  container:
+    override: replace
+    level: alive
+    http:
+      url: http://127.0.0.1:6201/healthcheck
+
+  object:
+    override: replace
+    level: alive
+    http:
+      url: http://127.0.0.1:6200/healthcheck
+
+parts:
+  # Not every package Swift needs has slice definitions in chisel-releases
+  # yet. The missing ones live in slices/ and are laid over a checkout of the
+  # release, so the whole root file system comes from a single cut.
+  chisel:
+    plugin: nil
+    source: https://github.com/canonical/chisel-releases
+    source-type: git
+    source-branch: ubuntu-26.04
+    source-depth: 1
+    override-build: |
+      for definition in "${CRAFT_PROJECT_DIR}"/slices/*.yaml; do
+        name="$(basename "${definition}")"
+        if [ -e "slices/${name}" ]; then
+          echo "slices/${name} is now in chisel-releases, drop the vendored copy" >&2
+          exit 1
+        fi
+        cp "${definition}" slices/
+      done
+
+      chisel cut --release ./ --arch "${CRAFT_ARCH_BUILD_FOR}" \
+        --root "${CRAFT_PART_INSTALL}" \
+        base-files_base \
+        base-files_chisel \
+        base-files_release-info \
+        ca-certificates_data \
+        libc-bin_ldconfig \
+        libisal2_libs \
+        memcached_bins \
+        python3-swiftclient_bins \
+        swift-account_bins \
+        swift-container_bins \
+        swift-object_bins \
+        swift-proxy_bins
+
+      # Swift finds libisal, which it needs for the crc32c and crc64nvme
+      # checksums of the S3 API, through the dynamic linker cache.
+      ldconfig -X -r "${CRAFT_PART_INSTALL}"
+      rm -rf "${CRAFT_PART_INSTALL}/var/cache/ldconfig"
+
+  # The rings map every account, container and object to one of six
+  # directories under /srv/node. They only depend on the layout below, so
+  # they are built once here rather than on every start.
+  rings:
+    plugin: nil
+    build-packages:
+      - swift
+    override-build: |
+      mkdir -p "${CRAFT_PART_INSTALL}/etc/swift"
+      cd "${CRAFT_PART_INSTALL}/etc/swift"
+
+      for ring in object:6200 container:6201 account:6202; do
+        builder="${ring%%:*}.builder"
+        port="${ring##*:}"
+        swift-ring-builder "${builder}" create 10 1 1
+        for device in 0 1 2 3 4 5; do
+          swift-ring-builder "${builder}" add \
+            "r1z1-127.0.0.1:${port}/swift-d${device}" 1
+        done
+        swift-ring-builder "${builder}" rebalance --seed saio
+      done
+
+      rm -rf ./*.builder backups
+
+  config:
+    plugin: dump
+    source: rootfs
+    source-type: local
+    override-build: |
+      craftctl default
+
+      mkdir -p "${CRAFT_PART_INSTALL}/var/cache/swift"
+      for device in 0 1 2 3 4 5; do
+        mkdir -p "${CRAFT_PART_INSTALL}/srv/node/swift-d${device}"
+      done
+    permissions:
+      - path: srv/node
+        owner: 584792
+        group: 584792
+      - path: srv/node/*
+        owner: 584792
+        group: 584792
+      - path: var/cache/swift
+        owner: 584792
+        group: 584792
