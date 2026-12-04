@@ -5,32 +5,40 @@
 [![rocks](https://img.shields.io/badge/%F0%9F%AA%A8-rocks-E95420)](https://documentation.ubuntu.com/rockcraft/)
 [![ghcr](https://img.shields.io/badge/ghcr-swift-blue?logo=docker)](https://github.com/rockcrafters/swift-rock/pkgs/container/swift-rock%2Fswift)
 
-bare-base [rock](https://documentation.ubuntu.com/rockcraft/) of
-[OpenStack Swift](https://docs.openstack.org/swift/latest/) object storage: the
-proxy, account, container and object servers plus memcached in one container,
-built from the swift debs in the Ubuntu archive. bind a host port, get an
-object store that speaks both the swift api and the s3 api.
-
-it is a convenient endpoint to develop and run ci against. one replica, a
-static list of users, not for production.
+[OpenStack Swift](https://docs.openstack.org/swift/latest/) [rock](https://documentation.ubuntu.com/rockcraft/). Swift is and object storage. This container has the swift proxy, account, container and object servers plus memcached all in one container. Run, bind one host port and get an object store. The `swift` client is included in the image so the image can be used both as the server and the client.
 
 ```
 docker run -d --rm --name swift-rock -p 8080:8080 ghcr.io/rockcrafters/swift-rock/swift:2.37
-until curl -fsS http://localhost:8080/healthcheck; do sleep 1; done
-docker exec swift-rock swift -A http://127.0.0.1:8080/auth/v1.0 -U test:tester -K testing stat
+until curl -fsS http://localhost:8080/healthcheck; do sleep 1; done  # wait
+docker exec swift-rock swift \
+  --auth http://127.0.0.1:8080/auth/v1.0 --user demo:demo --key demo stat
 docker rm -f swift-rock
 ```
 
-the proxy answers on `/healthcheck` a few seconds after the container starts.
-the `swift` client ships in the image, so the host needs nothing installed.
+`swift` client in a different container:
+
+```
+docker network create swiftnet
+docker run -d --name swift-rock --network swiftnet -p 8080:8080 ghcr.io/rockcrafters/swift-rock/swift:2.37
+
+docker run --rm --network swiftnet --entrypoint swift ghcr.io/rockcrafters/swift-rock/swift:2.37 \
+  --auth http://swift-rock:8080/auth/v1.0 --user demo:demo --key demo list
+```
+
+or from host, using e.g. `uvx`:
+
+```
+uvx --from python-swiftclient swift \
+  --auth http://localhost:8080/auth/v1.0 --user demo:demo --key demo list
+```
 
 ## s3 api
 
 the access key is `<account>:<user>`, the secret key is that user's key:
 
 ```
-export AWS_ACCESS_KEY_ID=test:tester
-export AWS_SECRET_ACCESS_KEY=testing
+export AWS_ACCESS_KEY_ID=demo:demo
+export AWS_SECRET_ACCESS_KEY=demo
 export AWS_DEFAULT_REGION=us-east-1
 export AWS_ENDPOINT_URL=http://localhost:8080
 aws s3 mb s3://bucket
@@ -40,18 +48,22 @@ aws s3 mb s3://bucket
 
 account | user | key | rights
 ---|---|---|---
-admin | admin | admin | reseller admin
-test | tester | testing | account admin
-test | tester2 | testing2 | account admin
-test | tester3 | testing3 | none until an acl grants some
-test2 | tester2 | testing2 | account admin
+admin | admin | admin | everything, in every account
+demo | demo | demo | everything in its own account, nothing elsewhere
 
-to use your own, mount a file over the one that holds them:
+these two are defaults to get going. to use your own, mount a file over the one
+that holds them. it replaces the list, one `user_<account>_<user> = <key>
+[groups]` line per user:
 
 ```
 [filter:tempauth]
-user_demo_alice = wonderland .admin
+user_acme_alice = wonderland .admin
+user_acme_bob = builder
 ```
+
+`.admin` gives full control of the user's own account, `.reseller_admin` of
+every account. a user with neither can do nothing until a container acl grants
+access.
 
 ```
 docker run -d -p 8080:8080 \
@@ -88,25 +100,6 @@ docker exec swift-rock pebble restart swift-proxy
 each server also has a pebble health check (`pebble checks`, `pebble health`).
 a check counts as up until it has failed three times in a row, so right after a
 start wait on `/healthcheck` instead.
-
-## vs openstackswift/saio
-
-- amd64 and arm64
-- follows the swift release in the Ubuntu archive, not the master branch
-- runs as an unprivileged user
-- rings are built into the image for six devices, so `DEVICE_COUNT` and
-  `STORAGE_TYPE` do nothing
-- users and other proxy settings can be replaced with a mount
-- no shell, no package manager, no `rsync`
-- tempauth only, same as upstream. keystone is not in the image yet
-
-## slices
-
-the image is cut with [chisel](https://ubuntu.com/chisel/docs). slice
-definitions that [chisel-releases](https://github.com/canonical/chisel-releases)
-does not have yet are in `swift/<version>/slices/` and are laid over the
-release at build time. the build fails once one of them shows up upstream, as a
-prompt to drop the copy here.
 
 ## building
 
