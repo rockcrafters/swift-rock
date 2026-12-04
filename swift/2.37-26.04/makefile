@@ -21,7 +21,7 @@ endif
 PLATFORMS ?= $(NATIVE_ARCH)
 SPREAD_FILTER ?= craft-adhoc:ubuntu-26.04-$(NATIVE_ARCH)
 
-ROCK := swift_2.37_$(NATIVE_ARCH).rock
+ROCK := swift_2.37-26.04_$(NATIVE_ARCH).rock
 SRCS := rockcraft.yaml $(shell find slices rootfs -type f)
 
 .PHONY: build
@@ -52,4 +52,4 @@ clean-test-image:  ## Remove the spread sshd test images
 
 .PHONY: clean
 clean:  ## Remove the packed rocks
-	rm -f swift_2.37_*.rock
+	rm -f swift_2.37-26.04_*.rock
