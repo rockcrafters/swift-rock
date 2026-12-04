@@ -1,57 +1,52 @@
-# SAIO rock
+# swift rock
 
-OpenStack Swift All In One: the Swift proxy, account, container and object
-servers and memcached in a single distroless-like image based on Ubuntu. It
-serves the Swift API and the S3 API on port 8080.
+[![CI](https://github.com/rockcrafters/swift-rock/actions/workflows/ci.yaml/badge.svg)](https://github.com/rockcrafters/swift-rock/actions/workflows/ci.yaml)
+[![Ubuntu](https://img.shields.io/badge/Ubuntu-E95420?logo=ubuntu&logoColor=white)](https://ubuntu.com/)
+[![rocks](https://img.shields.io/badge/%F0%9F%AA%A8-rocks-E95420)](https://documentation.ubuntu.com/rockcraft/)
+[![ghcr](https://img.shields.io/badge/ghcr-swift-blue?logo=docker)](https://github.com/rockcrafters/swift-rock/pkgs/container/swift-rock%2Fswift)
 
-The image is an endpoint to develop and run CI against. It keeps one replica of
-all data, authenticates against a static list of users and is not meant for
-production.
+bare-base [rock](https://documentation.ubuntu.com/rockcraft/) of
+[OpenStack Swift](https://docs.openstack.org/swift/latest/) object storage: the
+proxy, account, container and object servers plus memcached in one container,
+built from the swift debs in the Ubuntu archive. bind a host port, get an
+object store that speaks both the swift api and the s3 api.
 
-## Usage
-
-```
-docker run -d --name saio -p 8080:8080 saio:2.37-26.04
-until curl -fsS http://127.0.0.1:8080/healthcheck; do sleep 1; done
-```
-
-The proxy answers on `/healthcheck` once it is ready to take requests, a few
-seconds after the container starts.
-
-### Swift API
-
-The image carries the `swift` client, so nothing needs to be installed on the
-host:
+it is a convenient endpoint to develop and run ci against. one replica, a
+static list of users, not for production.
 
 ```
-docker exec saio swift -A http://127.0.0.1:8080/auth/v1.0 -U test:tester -K testing stat
+docker run -d --rm --name swift-rock -p 8080:8080 ghcr.io/rockcrafters/swift-rock/swift:2.37
+until curl -fsS http://localhost:8080/healthcheck; do sleep 1; done
+docker exec swift-rock swift -A http://127.0.0.1:8080/auth/v1.0 -U test:tester -K testing stat
+docker rm -f swift-rock
 ```
 
-### S3 API
+the proxy answers on `/healthcheck` a few seconds after the container starts.
+the `swift` client ships in the image, so the host needs nothing installed.
 
-Use the account and user, joined by a colon, as the access key and the user's
-key as the secret key:
+## s3 api
+
+the access key is `<account>:<user>`, the secret key is that user's key:
 
 ```
 export AWS_ACCESS_KEY_ID=test:tester
 export AWS_SECRET_ACCESS_KEY=testing
 export AWS_DEFAULT_REGION=us-east-1
-export AWS_ENDPOINT_URL=http://127.0.0.1:8080
+export AWS_ENDPOINT_URL=http://localhost:8080
 aws s3 mb s3://bucket
 ```
 
-## Users
+## users
 
-Account | User | Key | Rights
+account | user | key | rights
 ---|---|---|---
 admin | admin | admin | reseller admin
 test | tester | testing | account admin
 test | tester2 | testing2 | account admin
-test | tester3 | testing3 | none until granted by an ACL
+test | tester3 | testing3 | none until an acl grants some
 test2 | tester2 | testing2 | account admin
 
-To use different ones, mount a file over
-`/etc/swift/proxy-server.conf.d/50-tempauth-users.conf`:
+to use your own, mount a file over the one that holds them:
 
 ```
 [filter:tempauth]
@@ -61,57 +56,62 @@ user_demo_alice = wonderland .admin
 ```
 docker run -d -p 8080:8080 \
   -v "$PWD/users.conf:/etc/swift/proxy-server.conf.d/50-tempauth-users.conf:ro" \
-  saio:2.37-26.04
+  ghcr.io/rockcrafters/swift-rock/swift:2.37
 ```
 
-Every `*.conf` file in `/etc/swift/proxy-server.conf.d` is read in name order
-and later files win, so any other proxy setting can be changed by mounting an
-extra file there.
+every `*.conf` in `/etc/swift/proxy-server.conf.d` is read in name order and
+later files win, so any other proxy setting can be changed by mounting one more
+file there.
 
-## Data
+## data
 
-Everything is stored under `/srv/node`. Mount a volume there to keep the data
-when the container is replaced:
-
-```
-docker run -d -p 8080:8080 -v saio-data:/srv/node saio:2.37-26.04
-```
-
-The services run as the `_daemon_` user (UID 584792), so a bind-mounted
-directory has to be writable by it, and its file system has to support
-extended attributes.
-
-## Services
-
-Pebble runs five services: `memcached`, `swift-account`, `swift-container`,
-`swift-object` and `swift-proxy`. They log to the console:
+everything lives under `/srv/node`. put a volume there to keep it when the
+container is replaced:
 
 ```
-docker exec saio pebble logs swift-proxy
-docker exec saio pebble restart swift-proxy
+docker run -d -p 8080:8080 -v swift-data:/srv/node ghcr.io/rockcrafters/swift-rock/swift:2.37
 ```
 
-Each server also has a Pebble health check, which `pebble checks` and
-`pebble health` report. A check counts as up until it has failed three times
-in a row, so they are no substitute for the wait above right after a start.
+the services run as `_daemon_` (uid 584792), so a bind-mounted directory has to
+be writable by it, on a file system with extended attributes.
 
-## Differences from openstackswift/saio
+## services
 
-- built for amd64 and arm64
-- tracks the Swift release in the Ubuntu archive rather than the master branch
+pebble runs `memcached`, `swift-account`, `swift-container`, `swift-object` and
+`swift-proxy`. swift logs to the console, which pebble keeps:
+
+```
+docker exec swift-rock pebble logs swift-proxy
+docker exec swift-rock pebble restart swift-proxy
+```
+
+each server also has a pebble health check (`pebble checks`, `pebble health`).
+a check counts as up until it has failed three times in a row, so right after a
+start wait on `/healthcheck` instead.
+
+## vs openstackswift/saio
+
+- amd64 and arm64
+- follows the swift release in the Ubuntu archive, not the master branch
 - runs as an unprivileged user
-- the rings are built into the image with six devices, so the `DEVICE_COUNT`
-  and `STORAGE_TYPE` variables have no effect
-- the users and other proxy settings can be replaced by mounting a file
-- no shell, package manager or `rsync`
+- rings are built into the image for six devices, so `DEVICE_COUNT` and
+  `STORAGE_TYPE` do nothing
+- users and other proxy settings can be replaced with a mount
+- no shell, no package manager, no `rsync`
+- tempauth only, same as upstream. keystone is not in the image yet
 
-## Chiselled image
+## slices
 
-This image was created with [Chisel](https://ubuntu.com/chisel/docs). The slice
-definitions that are not yet part of
-[chisel-releases](https://github.com/canonical/chisel-releases) are kept in
-`slices/` until they are.
+the image is cut with [chisel](https://ubuntu.com/chisel/docs). slice
+definitions that [chisel-releases](https://github.com/canonical/chisel-releases)
+does not have yet are in `swift/<version>/slices/` and are laid over the
+release at build time. the build fails once one of them shows up upstream, as a
+prompt to drop the copy here.
 
-## Available versions
+## building
 
-* [saio-2.37 (Ubuntu 26.04)](https://github.com/rockcrafters/saio-rock/tree/2.37-26.04)
+```
+cd swift/2.37
+make build   # needs linux and rockcraft
+make test    # needs docker, skopeo and spread
+```
