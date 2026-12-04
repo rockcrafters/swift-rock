@@ -11,6 +11,7 @@ description: |
 
   it is a convenient endpoint for development and ci: one replica, a static
   list of users that can be replaced with a mount, and not for production.
+license: Apache-2.0
 
 base: bare
 build-base: ubuntu@26.04
