@@ -9,7 +9,8 @@
 
 ```shell
 docker run -d --rm --name swift-rock -p 8080:8080 ghcr.io/rockcrafters/swift-rock/swift:2.37-26.04
-until curl -fsS http://localhost:8080/healthcheck; do sleep 1; done  # wait
+curl -fsS -o /dev/null --retry 30 --retry-delay 1 --retry-all-errors \
+  http://localhost:8080/healthcheck  # wait
 docker exec swift-rock swift \
   --auth http://127.0.0.1:8080/auth/v1.0 --user demo:demo --key demo stat
 docker rm -f swift-rock
