@@ -1,0 +1,23 @@
+summary: Replace the built-in users by mounting a file
+
+execute: |
+  cleanup() {
+    docker rm -f saio >/dev/null 2>&1 || true
+  }
+  trap cleanup EXIT
+
+  docker run -d --name saio -p 8080:8080 \
+    -v "$PWD/users.conf:/etc/swift/proxy-server.conf.d/50-tempauth-users.conf:ro" \
+    saio:2.37-26.04
+  timeout 60 sh -c 'until curl -fsS http://127.0.0.1:8080/healthcheck; do sleep 1; done'
+
+  auth() {
+    curl -s -o /dev/null -w '%{http_code}' \
+      -H "X-Auth-User: $1" -H "X-Auth-Key: $2" http://127.0.0.1:8080/auth/v1.0
+  }
+
+  test "$(auth demo:alice wonderland)" = 200
+  test "$(auth demo:bob builder)" = 200
+
+  # The users the rock ships with are gone
+  test "$(auth test:tester testing)" = 401

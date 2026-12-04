@@ -1,0 +1,29 @@
+summary: Data in a volume survives replacing the container
+
+execute: |
+  cleanup() {
+    docker rm -f saio >/dev/null 2>&1 || true
+    docker volume rm saio-data >/dev/null 2>&1 || true
+  }
+  trap cleanup EXIT
+
+  start() {
+    docker run -d --name saio -p 8080:8080 -v saio-data:/srv/node saio:2.37-26.04
+    timeout 60 sh -c 'until curl -fsS http://127.0.0.1:8080/healthcheck; do sleep 1; done'
+  }
+
+  swift="swift -A http://127.0.0.1:8080/auth/v1.0 -U test:tester -K testing"
+
+  docker volume create saio-data
+  start
+
+  docker exec saio $swift post spread
+  # Only this call gets -i, to read the object from the pipe. Anywhere else
+  # it would swallow the rest of this script.
+  echo "still here" | docker exec -i saio $swift upload --object-name kept.txt spread -
+
+  docker rm -f saio
+  start
+
+  docker exec saio $swift list spread | grep -x kept.txt
+  test "$(docker exec saio $swift download --output - spread kept.txt)" = "still here"
